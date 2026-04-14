@@ -1,0 +1,143 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>捣蛋学 - 小学跟读题库</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:PingFang SC,Microsoft YaHei,sans-serif}
+:root{--c:#ff6b35;--bg:#f7f8fa;--card:#fff;--tc:#333;--ts:#666}
+body{background:var(--bg);color:var(--tc)}
+header{background:var(--c);color:#fff;padding:1.2rem;text-align:center;position:sticky;top:0;z-index:10}
+h1{font-size:1.7rem}
+.sub{font-size:.95rem;opacity:.9}
+.container{max-width:1000px;margin:0 auto;padding:1rem}
+.cat{display:flex;gap:.6rem;overflow:auto;padding:.5rem 0;margin-bottom:1rem}
+.cat span{background:#fff;padding:.5rem 1rem;border-radius:20px;white-space:nowrap;cursor:pointer}
+.cat span.active{background:var(--c);color:#fff}
+.unit{display:flex;gap:.5rem;overflow:auto;padding:.5rem 0;margin-bottom:1rem}
+.unit span{background:#fff;padding:.4rem .9rem;border-radius:8px;white-space:nowrap;cursor:pointer;border:1px solid #eee}
+.unit span.active{background:#fff1eb;color:var(--c);border-color:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem}
+.card{background:#fff;border-radius:12px;padding:1rem;box-shadow:0 2px 8px rgba(0,0,0,.06);text-align:center}
+.word{font-size:1.8rem;font-weight:700;color:var(--c);margin:.3rem 0}
+.pinyin{font-size:1rem;color:var(--ts)}
+.mean{font-size:.85rem;color:#888;margin:.4rem 0 .8rem}
+.btn{padding:.4rem 1rem;background:var(--c);color:#fff;border:none;border-radius:6px;cursor:pointer;margin-bottom:.3rem}
+.btn2{padding:.3rem .8rem;background:#f1f1f1;border:none;border-radius:6px;cursor:pointer;font-size:.8rem}
+footer{text-align:center;padding:2rem 1rem;color:#aaa;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<h1>捣蛋学</h1>
+<div class="sub">小学跟读题库 · 轻松学语文</div>
+</header>
+<div class="container">
+<div class="cat" id="grade"></div>
+<div class="unit" id="unit"></div>
+<div class="grid" id="box"></div>
+</div>
+<footer>©2026 捣蛋学 小学跟读题库</footer>
+
+<script>
+const data={
+1:{1:[
+{w:"一",p:"yī",m:"数字一"},
+{w:"二",p:"èr",m:"数字二"},
+{w:"三",p:"sān",m:"数字三"},
+{w:"人",p:"rén",m:"人类"},
+{w:"口",p:"kǒu",m:"嘴巴"},
+{w:"耳",p:"ěr",m:"耳朵"},
+{w:"目",p:"mù",m:"眼睛"},
+{w:"手",p:"shǒu",m:"双手"},
+{w:"日",p:"rì",m:"太阳"},
+{w:"月",p:"yuè",m:"月亮"},
+{w:"水",p:"shuǐ",m:"水流"},
+{w:"火",p:"huǒ",m:"火焰"},
+{w:"山",p:"shān",m:"大山"},
+{w:"石",p:"shí",m:"石头"}
+],2:[
+{w:"上",p:"shàng",m:"上面"},
+{w:"下",p:"xià",m:"下面"},
+{w:"大",p:"dà",m:"大小"},
+{w:"小",p:"xiǎo",m:"微小"},
+{w:"多",p:"duō",m:"许多"},
+{w:"少",p:"shǎo",m:"很少"},
+{w:"来",p:"lái",m:"过来"},
+{w:"去",p:"qù",m:"离开"}
+]},
+2:{1:[
+{w:"天",p:"tiān",m:"天空"},
+{w:"地",p:"dì",m:"大地"},
+{w:"你",p:"nǐ",m:"你好"},
+{w:"我",p:"wǒ",m:"自己"},
+{w:"他",p:"tā",m:"他人"},
+{w:"朋",p:"péng",m:"朋友"},
+{w:"友",p:"yǒu",m:"友好"},
+{w:"爸",p:"bà",m:"爸爸"},
+{w:"妈",p:"mā",m:"妈妈"}
+]},
+3:{1:[
+{w:"春",p:"chūn",m:"春天"},
+{w:"夏",p:"xià",m:"夏天"},
+{w:"秋",p:"qiū",m:"秋天"},
+{w:"冬",p:"dōng",m:"冬天"},
+{w:"花",p:"huā",m:"花朵"},
+{w:"鸟",p:"niǎo",m:"小鸟"}
+]},
+4:{1:[
+{w:"学",p:"xué",m:"学习"},
+{w:"校",p:"xiào",m:"学校"},
+{w:"老",p:"lǎo",m:"老人"},
+{w:"师",p:"shī",m:"老师"}
+]},
+5:{1:[
+{w:"东",p:"dōng",m:"东方"},
+{w:"西",p:"xī",m:"西方"},
+{w:"南",p:"nán",m:"南方"},
+{w:"北",p:"běi",m:"北方"}
+]},
+6:{1:[
+{w:"工",p:"gōng",m:"工人"},
+{w:"农",p:"nóng",m:"农民"},
+{w:"医",p:"yī",m:"医生"},
+{w:"师",p:"shī",m:"教师"}
+]}
+};
+
+let g=1,u=1;
+const s=window.speechSynthesis;
+function say(t){
+s.cancel();
+const sp=new SpeechSynthesisUtterance(t);
+sp.lang='zh-CN';sp.rate=0.9;
+s.speak(sp);
+}
+
+function grade(){
+let h='';
+for(let i=1;i<=6;i++)h+=`<span class="${g==i?'active':''}" onclick="setg(${i})">${i}年级</span>`;
+document.getElementById('grade').innerHTML=h;
+}
+function unitlist(){
+let h='';
+const d=data[g]||{};
+for(let k in d)h+=`<span class="${u==k?'active':''}" onclick="setu(${k})">第${k}单元</span>`;
+document.getElementById('unit').innerHTML=h;
+}
+function show(){
+let d=(data[g]||{})[u]||[];
+let h='';
+d.forEach(o=>{
+h+=`<div class="card"><div class="word">${o.w}</div><div class="pinyin">${o.p}</div><div class="mean">${o.m}</div><button class="btn" onclick="say('${o.w}')">🔊跟读</button></div>`;
+});
+document.getElementById('box').innerHTML=h;
+}
+function setg(n){g=n;u=1;grade();unitlist();show()}
+function setu(n){u=n;unitlist();show()}
+grade();unitlist();show();
+</script>
+</body>
+</html>
+
